@@ -9,20 +9,25 @@
     * https://www.mellanox.com/products/GPUDirect-RDMA
 
 # Build
-Please make sure that all requirements are satisfied. To build the plugin GNU Autotools is used.
+Please make sure that all requirements are satisfied. 
+
 You can build it as follows:
 ```shell
-./autogen.sh
-./configure --with-ucx=<UCX install dir>
-make
-make install
+% git clone https://github.com/Mellanox/nccl-rdma-sharp-plugins
+% cd nccl-rdma-sharp-plugins
+% ./autogen.sh
+% ./configure --with-ucx=$UCX_DIR
+% make
+% make install
 ```
 To build plugin with UCX and Mellanox SHARP support
 ```shell
-./autogen.sh
-./configure --with-ucx=<UCX install dir> --with-sharp=<SHARP install dir>
-make
-make install
+% git clone https://github.com/Mellanox/nccl-rdma-sharp-plugins
+% cd nccl-rdma-sharp-plugins
+% ./autogen.sh
+% ./configure --with-ucx=$UCX_DIR --with-sharp=$SHARP_DIR
+% make
+% make install
 ```
 Please refet to SHARP deployment guide for futher details https://docs.mellanox.com/display/SHARPv200
 # Run
@@ -38,19 +43,24 @@ NCCL_PLUGIN_P2P=ucx
 # Performance tuning considerations
 Depending on the server configuration different UCX parameters are needed to get best performance. Here are the some common usecases:
 ## GPU and HCA share common PCIe switch:
-In such scenario GPU Direct RDMA gives the best possbile performance. Please add following variables to the command line
+In such scenario GPU Direct RDMA gives the best possbile performance. 
+Please export following environment variables before running nccl command line:
 ```shell
-UCX_RNDV_THRESH=0 UCX_RNDV_SCHEME=get_zcopy
+% export UCX_RNDV_THRESH=0 UCX_RNDV_SCHEME=get_zcopy
+% <run command>
 ```
-For futher performance improvements hardware tag matching feature can be used (use it with caution because it can negatively affect other UCX-enabled applications performance)
+For futher performance improvements, check hardware tag matching feature that can be used as following
+
 ```shell
-UCX_RC_MLX5_TM_ENABLE=y UCX_TM_THRESH=1 UCX_RC_MLX5_RX_QUEUE_LEN=512 UCX_RC_MLX5_TM_SEG_SIZE=2M UCX_RNDV_THRESH=inf
+% export UCX_RC_MLX5_TM_ENABLE=y UCX_TM_THRESH=1 UCX_RC_MLX5_RX_QUEUE_LEN=512 UCX_RC_MLX5_TM_SEG_SIZE=2M UCX_RNDV_THRESH=inf
+% <run command>
 ```
 
 # Known issues
 By default NCCL builds as static library to enable portability. In such case user must explicitly disable memory type cache feature in UCX to prevent wrong memory type detection and program fails. Please add the following variable to the command line:
 ```shell
-UCX_MEMTYPE_CACHE=n
+% export UCX_MEMTYPE_CACHE=n
+% <run command>
 ```
 # NCCL Tests benchmark example
 
