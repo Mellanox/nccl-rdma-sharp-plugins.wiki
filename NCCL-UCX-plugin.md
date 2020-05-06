@@ -34,11 +34,13 @@ Please refet to SHARP deployment guide for futher details https://docs.mellanox.
 NCCL automaticaly picks up network plugin when it available in library search path.
 ```shell
 # libnccl_net.so is in <plugin_install_dir>/lib
-export LD_LIBRARY_PATH=<plugin_install_dir>/lib:$LD_LIBRARY_PATH
+% export LD_LIBRARY_PATH=<plugin_install_dir>/lib:$LD_LIBRARY_PATH
+% <run command>
 ```
 Additonally please enable UCX plugin adding to the command line
 ```shell
-NCCL_PLUGIN_P2P=ucx
+% export NCCL_PLUGIN_P2P=ucx
+% <run command>
 ```
 # Performance tuning considerations
 Depending on the server configuration different UCX parameters are needed to get best performance. Here are the some common usecases:
