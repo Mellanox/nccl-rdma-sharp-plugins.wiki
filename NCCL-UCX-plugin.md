@@ -1,17 +1,31 @@
 # Requirements
 * IB or ROCE enabled HCA
 * Nvidia CUDA Toolkit
+* Mellanox OFED 5.0-1.0.0.0
+    * Available at https://www.mellanox.com/products/infiniband-drivers/linux/mlnx_ofed
 * NCCL 2.6 (https://github.com/nvidia/nccl).
+* HPC-X 2.6
+    * Available at https://www.mellanox.com/products/hpc-x-toolkit
 * OpenUCX 1.8 (https://github.com/openucx/ucx) with CUDA support
-    * Optional: build UCX with multithread support to use with multithread NCCL (optional)
+    * Optional: build UCX with multithread support to use with multithread NCCL
     * Optional: build UCX with gdrcopy support. Might improve small collectives performance
 * Optional: GPUDirectRDMA driver (https://github.com/Mellanox/nv_peer_memory)
     * https://www.mellanox.com/products/GPUDirect-RDMA
 
 # Build
 Please make sure that all requirements are satisfied. 
-
-You can build it as follows:
+1. Download and load HPC-X for your OS and MOFED versions
+```shell
+OS_DISTRO=ubuntu18.04-x86_64
+MLNX_OFED=MLNX_OFED_LINUX-5.0-1.0.0.0
+wget http://content.mellanox.com/hpc/hpc-x/v2.6/hpcx-v2.6.0-gcc-${MLNX_OFED}-${OS_DISTRO}.tbz -O hpcx.tbz
+tar xjf hpcx.tbz
+module use hpcx-v2.6.0-gcc-${MLNX_OFED}-${OS_DISTRO}/modulefiles
+module load hpcx
+```
+2. Build NCCL-UCX plugin
+    
+* Without Mellanox SHARP support
 ```shell
 % git clone https://github.com/Mellanox/nccl-rdma-sharp-plugins
 % cd nccl-rdma-sharp-plugins
@@ -20,16 +34,17 @@ You can build it as follows:
 % make
 % make install
 ```
-To build plugin with UCX and Mellanox SHARP support
+
+* With Mellanox SHARP support
 ```shell
 % git clone https://github.com/Mellanox/nccl-rdma-sharp-plugins
 % cd nccl-rdma-sharp-plugins
 % ./autogen.sh
-% ./configure --with-ucx=$UCX_DIR --with-sharp=$SHARP_DIR
+% ./configure --with-ucx=$UCX_DIR --with-sharp=$HPCX_SHARP_DIR
 % make
 % make install
 ```
-Please refet to SHARP deployment guide for futher details https://docs.mellanox.com/display/SHARPv200
+Please refer to SHARP deployment guide for further details https://docs.mellanox.com/display/SHARPv200
 # Run
 NCCL automaticaly picks up network plugin when it available in library search path.
 ```shell
@@ -37,7 +52,7 @@ NCCL automaticaly picks up network plugin when it available in library search pa
 % export LD_LIBRARY_PATH=<plugin_install_dir>/lib:$LD_LIBRARY_PATH
 % <run command>
 ```
-Additonally please enable UCX plugin adding to the command line
+Additionally please enable UCX plugin adding to the command line
 ```shell
 % export NCCL_PLUGIN_P2P=ucx
 % <run command>
@@ -45,13 +60,13 @@ Additonally please enable UCX plugin adding to the command line
 # Performance tuning considerations
 Depending on the server configuration different UCX parameters are needed to get best performance. Here are the some common usecases:
 ## GPU and HCA share common PCIe switch:
-In such scenario GPU Direct RDMA gives the best possbile performance. 
+In such scenario GPU Direct RDMA gives the best possible performance. 
 Please export following environment variables before running nccl command line:
 ```shell
 % export UCX_RNDV_THRESH=0 UCX_RNDV_SCHEME=get_zcopy
 % <run command>
 ```
-For futher performance improvements, check hardware tag matching feature that can be used as following
+For further performance improvements, check hardware tag matching feature that can be used as following
 
 ```shell
 % export UCX_RC_MLX5_TM_ENABLE=y UCX_TM_THRESH=1 UCX_RC_MLX5_RX_QUEUE_LEN=512 UCX_RC_MLX5_TM_SEG_SIZE=2M UCX_RNDV_THRESH=inf
