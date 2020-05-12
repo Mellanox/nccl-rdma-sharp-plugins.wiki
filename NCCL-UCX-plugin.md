@@ -66,6 +66,13 @@ Please export following environment variables before running nccl command line:
 % export UCX_RNDV_THRESH=0 UCX_RNDV_SCHEME=get_zcopy
 % <run command>
 ```
+
+For DGX kind of setup where many HCAs
+```shell
+% export UCX_TLS=dc,cuda_copy,cuda_ipc
+% <run command>
+```
+
 For further performance improvements, check hardware tag matching feature that can be used as following
 
 ```shell
