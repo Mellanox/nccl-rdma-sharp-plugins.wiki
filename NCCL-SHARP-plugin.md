@@ -48,19 +48,52 @@ NCCL automatically picks up network plugin when it available in library search p
 # libnccl_net.so is in <plugin_install_dir>/lib
 % module load hpcx
 % export LD_LIBRARY_PATH=<plugin_install_dir>/lib:$LD_LIBRARY_PATH
-% export NCCL_COLLNET_ENABLE=1
-% mpirun -x LD_LIBRARY_PATH -x NCCL_COLLNET_ENABLE nccl-tests/build/all_reduce_perf -b 128 -e 512M
+% mpirun -x LD_LIBRARY_PATH -x NCCL_COLLNET_ENABLE=1 nccl-tests/build/all_reduce_perf -b 128 -e 512M
 ```
 Following table holds complete list of variables that control plugin behavior:
 |Variable Name                | Possible Values      | Description                                  | Default|
 |-----------------------------|----------------------|----------------------------------------------|--------|
 |NCCL_COLLNET_ENABLE          | 0, 1       |Disables/enables collnet support in NCCL                | 0      |
 |NCCL_PLUGIN_P2P              | ib, ucx     |Specify what point to point layer will be used         | ib     |
-|NCCL_SHARP_MAX_COMMS         | 0, 1, 2    |Number of allowed sharp jobs per device                 | 1      |
-|NCCL_IB_PCI_RELAXED_ORDERING | 0, 1       |Disables/enables PCIe relaxed ordering support for ib. Useful when running in virtual environment| 0|
+|NCCL_SHARP_MAX_COMMS         | 0, 1, 2    |Max number of NCCL communicators that uses SHARP. First NCCL_SHARP_MAX_COMMS communicators will be created with SHARP support               | 1      |
+|NCCL_IB_PCI_RELAXED_ORDERING | 0, 1       |Disables/enables PCIe relaxed ordering support for ib. Useful when running in virtual environment as it allows to use GPUDirect RDMA in case of PCI ACS is enabled | 0|
 
 Refer to [Mellanox SHARP](https://docs.mellanox.com/display/SHARPv200) on SHARP environment variables.
 
+# Performance tuning considerations
+GPUDirect RDMA driver is highly recommended to be installed and use together with NCCL SHARP plugin as it allows to achieve the best possible performance. However depending on the server hardware configuration the rationale to use GPUDirect RDMA vary, particularly the devices on the path from GPU to HCA and the number of such devices is of great importance.
+* The configuration in which GPU and HCA are connected to the same PCIe switch is optimal and yields to the best performance.
+* In case if there is CPU/IOH on the path between GPU and HCA it's possible to used GDR RDMA but performance degradation is possible. See [GPU Direct description](https://docs.nvidia.com/cuda/gpudirect-rdma/) for further details. Also NCCL library by default disable GDR RDMA in that case, to control this behavior use NCCL_NET_GDR_LEVEL variable
+* If path between GPU and HCA traverses QPI GPUDirect is not guaranteed to work stable.
+
+To see your server configuration check *lspci* and *nvidia-smi topo -m* output 
+``` shell
+% nvidia-smi topo -m
+#nvidia-smi topo -m
+        GPU0    GPU1    GPU2    GPU3    GPU4    GPU5    GPU6    GPU7    mlx5_0  mlx5_1  mlx5_2  mlx5_3  CPU Affinity
+GPU0     X      NV1     NV1     NV2     NV2     SYS     SYS     SYS     PIX     PHB     SYS     SYS     0-19,40-59
+GPU1    NV1      X      NV2     NV1     SYS     NV2     SYS     SYS     PIX     PHB     SYS     SYS     0-19,40-59
+GPU2    NV1     NV2      X      NV2     SYS     SYS     NV1     SYS     PHB     PIX     SYS     SYS     0-19,40-59
+GPU3    NV2     NV1     NV2      X      SYS     SYS     SYS     NV1     PHB     PIX     SYS     SYS     0-19,40-59
+GPU4    NV2     SYS     SYS     SYS      X      NV1     NV1     NV2     SYS     SYS     PIX     PHB     20-39,60-79
+GPU5    SYS     NV2     SYS     SYS     NV1      X      NV2     NV1     SYS     SYS     PIX     PHB     20-39,60-79
+GPU6    SYS     SYS     NV1     SYS     NV1     NV2      X      NV2     SYS     SYS     PHB     PIX     20-39,60-79
+GPU7    SYS     SYS     SYS     NV1     NV2     NV1     NV2      X      SYS     SYS     PHB     PIX     20-39,60-79
+mlx5_0  PIX     PIX     PHB     PHB     SYS     SYS     SYS     SYS      X      PHB     SYS     SYS
+mlx5_1  PHB     PHB     PIX     PIX     SYS     SYS     SYS     SYS     PHB      X      SYS     SYS
+mlx5_2  SYS     SYS     SYS     SYS     PIX     PIX     PHB     PHB     SYS     SYS      X      PHB
+mlx5_3  SYS     SYS     SYS     SYS     PHB     PHB     PIX     PIX     SYS     SYS     PHB      X
+
+Legend:
+
+  X    = Self
+  SYS  = Connection traversing PCIe as well as the SMP interconnect between NUMA nodes (e.g., QPI/UPI)
+  NODE = Connection traversing PCIe as well as the interconnect between PCIe Host Bridges within a NUMA node
+  PHB  = Connection traversing PCIe as well as a PCIe Host Bridge (typically the CPU)
+  PXB  = Connection traversing multiple PCIe bridges (without traversing the PCIe Host Bridge)
+  PIX  = Connection traversing at most a single PCIe bridge
+  NV#  = Connection traversing a bonded set of # NVLinks
+```
 # NCCL Tests benchmark example
 For NCCL-UCX performance benchmarking [NCCL Tests](https://github.com/nvidia/nccl-tests) can be used
 
