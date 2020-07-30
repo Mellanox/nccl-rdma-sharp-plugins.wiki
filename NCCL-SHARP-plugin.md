@@ -2,9 +2,9 @@
 * [Mellanox ConnectX 6 HCA](https://www.mellanox.com/products/infiniband-adapters/connectx-6) and [Mellanox Quantum IB switch](https://www.mellanox.com/products/infiniband-switches/QM8700) with SHARP support
 * [Nvidia CUDA Toolkit](https://developer.nvidia.com/cuda-downloads)
 * [Mellanox OFED >= 5.0-2.x](https://www.mellanox.com/products/infiniband-drivers/linux/mlnx_ofed)
-* [Nvidia NCCL >= 2.6](https://github.com/nvidia/nccl).
+* [Nvidia NCCL >= 2.7.3](https://github.com/nvidia/nccl).
 * [Mellanox HPC-X >= 2.6.2](https://www.mellanox.com/products/hpc-x-toolkit)
-    * Contains Mellanox SHARP library and latest stable NCCL SHARP plugin
+    * (Note: HPC-X contains Mellanox SHARP library and latest stable NCCL SHARP plugin)
 * [GPUDirectRDMA driver](https://github.com/Mellanox/nv_peer_memory) (optional)
     * More details on GPUDirect RDMA https://www.mellanox.com/products/GPUDirect-RDMA
 
