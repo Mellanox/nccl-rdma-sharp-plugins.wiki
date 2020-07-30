@@ -1,16 +1,16 @@
 # Requirements
 * [Mellanox ConnectX 6 HCA](https://www.mellanox.com/products/infiniband-adapters/connectx-6) and [Mellanox Quantum IB switch](https://www.mellanox.com/products/infiniband-switches/QM8700) with SHARP support
 * [Nvidia CUDA Toolkit](https://developer.nvidia.com/cuda-downloads)
-* [Mellanox OFED 5.0-1.0.0.0](https://www.mellanox.com/products/infiniband-drivers/linux/mlnx_ofed)
-* [Nvidia NCCL 2.6](https://github.com/nvidia/nccl).
-* [Mellanox HPC-X 2.6](https://www.mellanox.com/products/hpc-x-toolkit)
+* [Mellanox OFED >= 5.0-2.x](https://www.mellanox.com/products/infiniband-drivers/linux/mlnx_ofed)
+* [Nvidia NCCL >= 2.6](https://github.com/nvidia/nccl).
+* [Mellanox HPC-X >= 2.6.2](https://www.mellanox.com/products/hpc-x-toolkit)
     * Contains Mellanox SHARP library and latest stable NCCL SHARP plugin
 * [GPUDirectRDMA driver](https://github.com/Mellanox/nv_peer_memory) (optional)
     * More details on GPUDirect RDMA https://www.mellanox.com/products/GPUDirect-RDMA
 
 # Build from source
 Please make sure that all requirements are satisfied. 
-1. Download and load HPC-X for your OS and MOFED versions
+1. Download and load HPC-X for your OS and MOFED versions from https://www.mellanox.com/products/hpc-x-toolkit
 ```shell
 OS_DISTRO=ubuntu18.04-x86_64
 MLNX_OFED=MLNX_OFED_LINUX-5.0-1.0.0.0
