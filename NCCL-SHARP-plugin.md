@@ -5,7 +5,7 @@
 * [Nvidia NCCL >= 2.7.3](https://github.com/nvidia/nccl).
 * [Mellanox HPC-X >= 2.6.2](https://www.mellanox.com/products/hpc-x-toolkit)
     * (Note: HPC-X contains Mellanox SHARP library and latest stable NCCL SHARP plugin)
-* [GPUDirectRDMA driver](https://github.com/Mellanox/nv_peer_memory) (optional)
+* [GPUDirectRDMA driver](https://github.com/Mellanox/nv_peer_memory) 
     * More details on GPUDirect RDMA https://www.mellanox.com/products/GPUDirect-RDMA
 
 # Build from source
