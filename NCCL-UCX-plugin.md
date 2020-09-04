@@ -54,7 +54,7 @@ NCCL automaticaly picks up network plugin when it available in library search pa
 ```
 Additionally please enable UCX plugin adding to the command line
 ```shell
-% export NCCL_PLUGIN_P2P=ucx
+% export NCCL_PLUGIN_P2P=ucx_rma
 % <run command>
 ```
 # Performance tuning considerations
